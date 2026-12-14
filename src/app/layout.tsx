@@ -1,38 +1,68 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
-import Navbar from "@/components/modules/Navbar";
-import { AnimatePresence } from "framer-motion";
-import { ShootingStars } from "@/components/ui/shooting-starts";
-import { GoogleAnalytics } from '@next/third-parties/google'
-import { GooeyDemo } from "@/components/modules/Menu";
-export const metadata: Metadata = {
-  title: "Sanjiv Chaudhary | Portfolio",
-  description: "Sanjiv Chaudhary Portfolio",
-};
-export type IconProps = React.HTMLAttributes<SVGElement>;
+import { FloatingNavbar } from "@/components/ui/floating-navbar";
+import { SiteFooter } from "@/components/site/site-footer";
+import { Providers } from "@/components/site/providers";
+import { navItems, site } from "@/data/site";
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: {
+    default: `${site.name} | ${site.role}`,
+    template: `%s | ${site.name}`,
+  },
+  description:
+    "Sanjiv Chaudhary is a Senior Frontend Engineer in Kathmandu building AI agents, real-time SaaS and data products with React, Next.js, Vue and TypeScript.",
+  openGraph: {
+    title: `${site.name} | ${site.role}`,
+    description: "Selected work, experience and contact.",
+    type: "website",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0b",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+
   return (
-    <html lang="en">
-      <body
-        className={` antialiased `}
-      >
-        <div className="absolute bottom-0 left-0 right-0 top-0 -z-10 h-screen bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:25px_25px] opacity-30 [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]"></div>
-        <AnimatePresence mode="wait">
-          <main className="pt-24 relative z-10">
-            <div className="max-w-5xl mx-auto px-4">
-              <Navbar />
-              {children}
-            </div>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${serif.variable}`}>
+      <body className="min-h-screen overflow-x-hidden">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+        >
+          Skip to content
+        </a>
+        <Providers>
+          <FloatingNavbar
+            brandName={site.name}
+            brandMark="SC"
+            navItems={navItems}
+            cta={{ label: "Let's talk", href: "/contact" }}
+          />
+          <main id="main" className="relative">
+            {children}
           </main>
-          <ShootingStars />
-        </AnimatePresence>
-        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID!} />
-        <GooeyDemo />
+          <SiteFooter />
+        </Providers>
+        {gaId && <GoogleAnalytics gaId={gaId} />}
       </body>
     </html>
   );
